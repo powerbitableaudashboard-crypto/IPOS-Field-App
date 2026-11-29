@@ -1506,6 +1506,22 @@ input[type=file]{display:none}
   </div>
 </div>
 
+<!-- Area Manager comment on a churned client (emailed to the trainer) -->
+<div id="churn-comment-modal" style="display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,.55);z-index:9999;align-items:center;justify-content:center;padding:16px">
+  <div style="background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:18px;width:100%;max-width:440px;max-height:92vh;overflow:auto">
+    <div id="cc-title" style="font-size:16px;font-weight:700;margin-bottom:2px"></div>
+    <div id="cc-sub" style="font-size:12px;color:var(--text-m);margin-bottom:12px">Your comment is emailed to the trainer, who can reply to you by email.</div>
+    <div class="field"><label for="cc-text">Comment<span class="req">*</span> (minimum 10 characters)</label>
+      <textarea id="cc-text" style="min-height:100px" oninput="churnCommentCheck()" placeholder="e.g. Please visit again this week and confirm if the owner will restart."></textarea>
+      <div id="cc-count" style="font-size:11px;color:var(--text-m);margin-top:3px">0/10</div></div>
+    <div style="display:flex;gap:8px">
+      <button type="button" class="dash-approve-btn" style="background:#6b7280" onclick="churnCommentClose()">Cancel</button>
+      <button type="button" id="cc-send" class="dash-approve-btn" style="background:#2563eb" onclick="churnCommentSend()">Send to trainer</button>
+    </div>
+    <div class="error-msg" id="cc-error"></div>
+  </div>
+</div>
+
 <!-- Sort one churned client -->
 <div id="churn-sort-modal" style="display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,.55);z-index:9999;align-items:center;justify-content:center;padding:16px">
   <div style="background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:18px;width:100%;max-width:440px;max-height:92vh;overflow:auto">
@@ -4102,6 +4118,7 @@ function heldBack(){
 }
 
 // ═════════════ CHURNED CLIENTS ═════════════
+var allChurnComments = {}, churnCommentId = '';
 var allChurn = [], churnReasonList = [], churnTab = 'PENDING', churnSortId = '', churnUpRows = [], churnCurMonth = '';
 var CHURN_ST = { PENDING:'Not sorted', FOLLOW_UP:'Pending follow-up', REACTIVATED:'Reactivated', LOST:'Lost' };
 function churnIsMgr(){ return session && (session.role === 'Manager' || session.role === 'Admin'); }
@@ -4124,7 +4141,7 @@ function loadChurn(){
     .then(function(r){ return r.json(); })
     .then(function(d){
       if(d.status === 'error'){ info.textContent = d.message || 'Failed to load.'; return; }
-      allChurn = d.churn || []; churnReasonList = d.reasons || []; churnCurMonth = d.month || '';
+      allChurnComments = d.comments || {}; allChurn = d.churn || []; churnReasonList = d.reasons || []; churnCurMonth = d.month || '';
       var months = {}; allChurn.forEach(function(r){ months[r['Month']] = 1; });
       if(churnCurMonth) months[churnCurMonth] = 1;
       var sel = document.getElementById('cn-month'), keep = sel.value;
@@ -4186,7 +4203,9 @@ function renderChurn(){
         (st === 'FOLLOW_UP' && r['Next Follow-up'] ? '<br>📅 Next follow-up: ' + escapeHtml(String(r['Next Follow-up']).split(',')[0]) : '') +
         (r['Sorted At'] ? '<br>Sorted: ' + escapeHtml(String(r['Sorted At']).split(',')[0]) : '') +
       '</div>' +
+      ((allChurnComments[r['Churn ID']] || []).slice(-3).map(function(c){ return '<div style="background:#eff6ff;border-left:3px solid #2563eb;border-radius:6px;padding:6px 9px;margin-top:6px;font-size:12px">💬 <b>' + escapeHtml(c.by) + '</b> <span style="color:var(--text-m)">' + escapeHtml(String(c.at).split(',')[0]) + '</span><br>' + escapeHtml(c.text) + '</div>'; }).join('')) +
       (churnCanSort() ? '<div style="margin-top:8px"><button type="button" class="dash-approve-btn" style="background:#2563eb;width:100%" data-id="' + id + '" onclick="churnOpenSort(this)">' + (isOpen ? (r['Reason'] ? 'Update' : 'Sort this client') : 'Edit') + '</button></div>' : '') +
+      (churnIsMgr() ? '<div style="margin-top:6px"><button type="button" class="dash-approve-btn" style="background:#0f766e;width:100%" data-id="' + id + '" onclick="churnOpenComment(this)">💬 Comment to trainer</button></div>' : '') +
     '</div>';
   }).join('');
 }
@@ -4225,6 +4244,35 @@ function renderChurnReasons(rows){
     }).join('');
   }
   el.innerHTML = html;
+}
+
+// ── Area Manager comment (emailed to the trainer) ──
+function churnOpenComment(btn){
+  churnCommentId = btn.getAttribute('data-id');
+  var r = allChurn.filter(function(x){ return x['Churn ID'] === churnCommentId; })[0]; if(!r) return;
+  document.getElementById('cc-title').textContent = r['Shop Name'] || 'Churned client';
+  setVal('cc-text', ''); document.getElementById('cc-error').style.display = 'none';
+  churnCommentCheck(); document.getElementById('churn-comment-modal').style.display = 'flex';
+}
+function churnCommentClose(){ document.getElementById('churn-comment-modal').style.display = 'none'; churnCommentId = ''; }
+function churnCommentCheck(){
+  var len = (document.getElementById('cc-text').value || '').trim().length;
+  var c = document.getElementById('cc-count'); c.textContent = len + '/10' + (len >= 10 ? ' ✓' : ''); c.style.color = len >= 10 ? '#16a34a' : 'var(--text-m)';
+  var b = document.getElementById('cc-send'); b.disabled = len < 10; b.style.opacity = len >= 10 ? '1' : '.5';
+}
+function churnCommentSend(){
+  var er = document.getElementById('cc-error'); er.style.display = 'none';
+  var rid = 'churncomment' + churnCommentId;
+  var payload = { formType:'commentChurnedClient', churnId: churnCommentId, comment: (document.getElementById('cc-text').value || '').trim(), requestedBy: session.email, clientRequestId: getRequestId(rid) };
+  document.getElementById('cc-send').disabled = true;
+  fetch(APPS_SCRIPT_URL, { method:'POST', body: JSON.stringify(payload) })
+    .then(function(r){ return r.json(); })
+    .then(function(d){
+      resetRequestId(rid);
+      if(d.status === 'success'){ churnCommentClose(); alert('Comment sent to the trainer by email.'); loadChurn(); }
+      else { er.textContent = d.message || 'Could not send.'; er.style.display = 'block'; churnCommentCheck(); }
+    })
+    .catch(function(){ er.textContent = 'Network error, please try again.'; er.style.display = 'block'; churnCommentCheck(); });
 }
 
 // ── Sort a client ──
