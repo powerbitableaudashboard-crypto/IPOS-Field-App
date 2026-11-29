@@ -109,7 +109,7 @@ body.has-motivation-banners .screen{padding-bottom:calc(3rem + 32px)}
 #dash-menu .form-card .form-card-icon, #dash-devpay-cards .form-card .form-card-icon, #home-forms-grid .form-card .form-card-icon{font-size:26px;margin-bottom:6px}
 #dash-menu .form-card .form-card-title, #dash-devpay-cards .form-card .form-card-title, #home-forms-grid .form-card .form-card-title{font-size:13.5px;font-weight:800;color:#0b1220}
 #dash-menu .form-card .form-card-desc, #dash-devpay-cards .form-card .form-card-desc, #home-forms-grid .form-card .form-card-desc{font-size:11.5px;font-weight:700;color:#1f2937}
-#dash-devpay-cards{grid-template-columns:1fr 1fr 1fr !important;gap:8px !important}
+#dash-devpay-cards{grid-template-columns:repeat(auto-fit,minmax(105px,1fr)) !important;gap:8px !important}
 #dash-devpay-cards .form-card{padding:8px 10px !important;border-radius:10px !important;box-shadow:0 1px 4px rgba(0,0,0,.12) !important}
 #dash-devpay-cards .form-card-icon{font-size:16px !important;margin-bottom:2px !important}
 #dash-devpay-cards .form-card-title{font-size:11.5px !important;line-height:1.25 !important;color:#14532d !important}
@@ -466,11 +466,6 @@ input[type=file]{display:none}
           <div class="form-card-title">Churned Clients</div>
           <div class="form-card-desc">Upload list, sorting status &amp; reasons</div>
         </div>
-        <div class="form-card orange" onclick="setFormType('survey')">
-          <div class="form-card-icon">🏪</div>
-          <div class="form-card-title">Shop Surveys(Owners Onboarding Form)</div>
-          <div class="form-card-desc">View Trained  Shop Owners</div>
-        </div>
         <div class="form-card yellow" onclick="setFormType('users')">
           <div class="form-card-icon">👥</div>
           <div class="form-card-title">Manage Users</div>
@@ -486,33 +481,20 @@ input[type=file]{display:none}
           <div class="form-card-title">Signed Contracts</div>
           <div class="form-card-desc">View &amp; download uploaded contracts</div>
         </div>
-        <div class="form-card red" id="dash-archive-card" style="display:none" onclick="openArchiveManager()">
-          <div class="form-card-icon">🗄️</div>
-          <div class="form-card-title">Archive Data</div>
-          <div class="form-card-desc">Move old records out to keep the app fast</div>
-        </div>
       </div>
     </div>
 
     <!-- STEP 2: Detail view (filters + list) -->
     <div id="dash-detail" style="display:none">
       <button class="back-btn" style="margin:0 0 1rem 0;background:var(--surface-2);color:var(--text-s)" onclick="backToDashMenu()">← Back to menu</button>
-      <div id="dash-devpay-cards" style="display:none;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:1rem">
-        <div class="form-card pink" onclick="openDeviceRequests()">
-          <div class="form-card-icon">📦</div>
-          <div class="form-card-title">Device Requests <span id="dash-req-count" style="display:none;background:#dc2626;color:#fff;font-size:11px;font-weight:700;border-radius:10px;padding:1px 7px;margin-left:4px;vertical-align:middle">0</span></div>
-          <div class="form-card-desc">View requests &amp; reply with dispatch schedule</div>
-        </div>
-        <div class="form-card red" onclick="openRepossessions()">
-          <div class="form-card-icon">↩️</div>
-          <div class="form-card-title">Repossessed Devices</div>
-          <div class="form-card-desc">Condition, photos &amp; resale status</div>
-        </div>
-        <div class="form-card blue" onclick="openHeldDevices()">
-          <div class="form-card-icon">📦</div>
-          <div class="form-card-title">Devices With Trainers</div>
-          <div class="form-card-desc">Not delivered, repossessed &amp; handover</div>
-        </div>
+      <div id="dash-devpay-cards" style="display:none;align-items:center;gap:8px;margin-bottom:1rem">
+        <select id="dash-devpay-nav" onchange="devpayNav(this.value)" style="flex:1;font-weight:800;color:#14532d;padding:12px 14px;border-radius:12px;font-size:15px">
+          <option value="report">💳 Device Payment Report</option>
+          <option value="requests">📦 Device Requests</option>
+          <option value="held">📦 Devices With Trainers</option>
+          <option value="repo">↩️ Repossessed Devices</option>
+        </select>
+        <span id="dash-req-count" title="Open device requests" style="display:none;background:#dc2626;color:#fff;font-size:11px;font-weight:700;border-radius:10px;padding:2px 8px">0</span>
       </div>
 
 
@@ -1197,6 +1179,12 @@ input[type=file]{display:none}
     <button class="back-btn" onclick="showScreen('screen-dashboard')">← Back</button>
   </div>
   <div class="form-body">
+    <div class="field"><select id="shops-nav" onchange="shopsNav(this.value)" style="font-weight:800;color:#14532d;padding:12px 14px;border-radius:12px;font-size:15px">
+      <option value="shops">🏬 Manage Shops</option>
+      <option value="survey">🏪 Shop Surveys (Owners Onboarding Form)</option>
+      <option value="contracts">📑 Signed Contracts</option>
+      <option value="archive" id="shops-nav-archive">🗄️ Archive Data</option>
+    </select></div>
     <div class="field"><input type="text" id="shops-search" placeholder="Filter by shop name or ID…" oninput="renderShopsList()"></div>
 
     <div style="display:flex;flex-direction:column;gap:10px;margin-bottom:10px">
@@ -2499,9 +2487,15 @@ function onVisitPurposeChange(id){
 // ── MANAGE SHOPS (Manager/Admin) ────────────────────────────────
 var allShops = [];
 
+function shopsNav(v){
+  if(v==='survey'){ showScreen('screen-dashboard'); setFormType('survey'); }
+  else if(v==='contracts') openSignedContracts();
+  else if(v==='archive') openArchiveManager();
+}
 function openManageShops(){
   if(isViewerRole()) return;
   showScreen('screen-shops');
+  try{ document.getElementById('shops-nav').value='shops'; var _na=document.getElementById('shops-nav-archive'); if(_na) _na.style.display=(session.role==='Admin'||session.role==='Manager')?'':'none'; }catch(e){}
   var statusEl = document.getElementById('shops-status');
   statusEl.textContent='Loading…';
   document.getElementById('shops-list').innerHTML='';
@@ -6453,7 +6447,7 @@ function openDashboard(){
   showScreen('screen-dashboard');
   backToDashMenu();
   // Archive Data is Manager/Admin only; Idempotency Keys within it is Admin-only (technical/internal sheet).
-  document.getElementById('dash-archive-card').style.display = (session.role==='Admin' || session.role==='Manager') ? 'block' : 'none';
+  var _ac = document.getElementById('dash-archive-card'); if(_ac) _ac.style.display = (session.role==='Admin' || session.role==='Manager') ? 'block' : 'none';
   applyViewerRestrictions();
 }
 
@@ -6485,7 +6479,7 @@ function applyViewerRestrictions(){
     var oc = c.getAttribute('onclick')||'';
     var keep = oc.indexOf("setFormType('devicepay')") !== -1 || oc.indexOf("openSignedContracts()") !== -1 || oc.indexOf("openDeviceRequests()") !== -1 || oc.indexOf("openRepossessions()") !== -1 || oc.indexOf("openHeldDevices()") !== -1 || oc.indexOf("openChurn()") !== -1;
     if(v) c.style.display = keep ? '' : 'none';
-    else if(c.id !== 'dash-archive-card') c.style.display = '';
+    else if(c.id !== 'dash-archive-card') c.style.display = ((c.getAttribute('onclick')||'').indexOf('openSignedContracts()') !== -1) ? 'none' : '';
   });
   ['tab-install','tab-shops','tab-users'].forEach(function(id){
     var el = document.getElementById(id); if(el) el.style.display = v ? 'none' : '';
@@ -6516,6 +6510,11 @@ function backToDashMenu(){
   if(homeTab){ document.querySelectorAll('.bottom-tab').forEach(function(b){ b.classList.remove('active'); }); homeTab.classList.add('active'); }
 }
 
+function devpayNav(v){
+  if(v==='requests') openDeviceRequests();
+  else if(v==='held') openHeldDevices();
+  else if(v==='repo') openRepossessions();
+}
 function setFormType(type){
   if(isViewerRole() && type!=='devicepay') return;
   dashFormType = type;
@@ -6527,7 +6526,7 @@ function setFormType(type){
   document.getElementById('dash-detail').style.display='block';
   document.getElementById('install-status-tabs').style.display = (type==='install') ? 'flex' : 'none';
   document.getElementById('dash-devicepay-summary').style.display = (type==='devicepay') ? 'block' : 'none';
-  var _dpc = document.getElementById('dash-devpay-cards'); if(_dpc) _dpc.style.display = (type==='devicepay') ? 'grid' : 'none';
+  var _dn = document.getElementById('dash-devpay-nav'); if(_dn) _dn.value='report'; var _dpc = document.getElementById('dash-devpay-cards'); if(_dpc) _dpc.style.display = (type==='devicepay') ? 'grid' : 'none';
   document.getElementById('dash-shop-filter-wrap').style.display = (type==='devicepay') ? 'block' : 'none';
   document.getElementById('dash-paytype-wrap').style.display = (type==='devicepay') ? 'block' : 'none';
   document.getElementById('dash-country-wrap').style.display = (type==='devicepay' && (session.role==='Admin' || isViewerRole())) ? 'block' : 'none';
@@ -6979,7 +6978,7 @@ function setRpView(v){ rpView = v; if(dashFormType==='devicepay') renderDashList
 
 
 // ── Top 5 / Bottom 5 collectors (Admin, HR, Customer Care only; credit payments) ──
-var leadersPeriod='week', leadersData=null, leadersLoading=false;
+var leadersPeriod='week', leadersData=null, leadersLoading=false, leadersShown=false;
 function leadersAllowed(){ return session && (session.role==='Admin'||session.role==='HR'||session.role==='Customer Care'); }
 function leadersRowsHtml(rows,good){
   if(!rows||!rows.length) return '<div style="color:var(--text-m);font-size:12px;padding:6px 0">'+(good?'No trainers to show.':'No trainer has overdue credit without a payment.')+'</div>';
@@ -6998,7 +6997,10 @@ function leadersRowsHtml(rows,good){
 }
 function leadersInner(){
   var tab=function(k,l){ var on=leadersPeriod===k; return '<button type="button" onclick="leadersSetPeriod(\''+k+'\')" style="border:none;border-radius:16px;padding:5px 12px;font-size:12px;font-weight:700;cursor:pointer;background:'+(on?'#2563eb':'#e0ecff')+';color:'+(on?'#fff':'#2563eb')+';margin-right:6px">'+l+'</button>'; };
-  var h='<div class="section" style="margin-bottom:10px"><div class="section-title">💰 Collected · credit payments</div><div style="margin:2px 0 8px">'+tab('week','This week')+tab('month','This month')+'</div>';
+  var h='<div class="section" style="margin-bottom:10px"><div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap"><div class="section-title" style="color:#15803d;font-weight:800;margin:0">💰 Collected · credit payments</div>'+
+    '<button type="button" onclick="leadersToggle()" style="border:1.5px solid #dc2626;background:#fff;color:#dc2626;border-radius:16px;padding:5px 12px;font-size:12px;font-weight:800;cursor:pointer">'+(leadersShown?'🙈 Hide collections':'👁 Show collections')+'</button></div>';
+  if(!leadersShown) return h+'</div>';
+  h+='<div style="margin:8px 0 8px">'+tab('week','This week')+tab('month','This month')+'</div>';
   if(leadersLoading&&!leadersData) return h+'<div style="color:var(--text-m);font-size:12px">Loading…</div></div>';
   if(!leadersData||!leadersData.groups||!leadersData.groups.length) return h+'<div style="color:var(--text-m);font-size:12px">No credit payments to rank yet.</div></div>';
   leadersData.groups.forEach(function(g){
@@ -7008,6 +7010,7 @@ function leadersInner(){
   });
   return h+'<div style="font-size:11px;color:var(--text-m);margin-top:8px">Only trainers with credit devices are ranked.</div></div>';
 }
+function leadersToggle(){ leadersShown=!leadersShown; if(leadersShown && !leadersData && !leadersLoading) leadersLoad(); else leadersRefresh(); }
 function leadersRefresh(){ var el=document.getElementById('collect-leaders'); if(el) el.innerHTML=leadersInner(); }
 function leadersSetPeriod(p){ leadersPeriod=p; leadersData=null; leadersLoad(); }
 function leadersLoad(){
@@ -7019,7 +7022,7 @@ function leadersLoad(){
   .then(function(d){ if(want!==leadersPeriod) return; leadersLoading=false; leadersData=(d&&d.status==='ok')?d:{groups:[]}; leadersRefresh(); })
   .catch(function(){ leadersLoading=false; leadersData={groups:[]}; leadersRefresh(); });
 }
-function leadersAfterRender(){ if(!leadersAllowed()) return; if(leadersData) leadersRefresh(); else if(!leadersLoading) leadersLoad(); }
+function leadersAfterRender(){ if(!leadersAllowed()) return; if(!leadersShown){ leadersRefresh(); return; } if(leadersData) leadersRefresh(); else if(!leadersLoading) leadersLoad(); }
 
 function renderDevicePaySummary(){
   var trainerFilter = document.getElementById('dash-trainer-filter').value;
