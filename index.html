@@ -689,6 +689,20 @@ input[type=file]{display:none}
     <button class="back-btn" onclick="showScreen('screen-home')">← Home</button>
   </div>
   <div class="form-body">
+    <div id="devpay-cards" style="display:none;grid-template-columns:1fr;gap:8px;margin-bottom:14px">
+      <div class="form-card pink" onclick="openDeviceRequests()" style="text-align:left;padding:12px 14px;border:none;border-left:7px solid #be185d;background:#f9a8d4;color:#0b1220">
+        <div class="form-card-title" style="margin:0">📦 Device Requests</div>
+        <div class="form-card-desc" style="color:#1f2937">View requests &amp; replies</div>
+      </div>
+      <div class="form-card blue" onclick="openHeldDevices()" style="text-align:left;padding:12px 14px;border:none;border-left:7px solid #1d4ed8;background:#93c5fd;color:#0b1220">
+        <div class="form-card-title" style="margin:0">📦 Devices With Trainers</div>
+        <div class="form-card-desc" style="color:#1f2937">Not delivered, repossessed &amp; handover</div>
+      </div>
+      <div class="form-card red" onclick="openRepossessions()" style="text-align:left;padding:12px 14px;border:none;border-left:7px solid #b91c1c;background:#fca5a5;color:#0b1220">
+        <div class="form-card-title" style="margin:0">↩️ Repossessed Devices</div>
+        <div class="form-card-desc" style="color:#1f2937">Condition, photos &amp; resale status</div>
+      </div>
+    </div>
     <div class="section">
       <div class="section-title">📍 Auto-Captured</div>
       <div class="field"><label>Date &amp; Time</label>
@@ -2226,6 +2240,7 @@ function goHome() {
   document.getElementById('home-manager-chip').textContent = '👔 ' + (session.managerName||'Manager');
   document.getElementById('home-role-chip').textContent = '🎯 ' + (session.role||'Trainer');
   try{ var hht = document.getElementById('home-held-title'); if(hht) hht.textContent = (session.role==='Trainer') ? 'Devices With Me' : 'Devices With Trainers'; }catch(e){}
+  try{ var dpc = document.getElementById('devpay-cards'); if(dpc) dpc.style.display = (['Admin','Manager','Customer Care','HR'].indexOf(session.role) !== -1) ? 'grid' : 'none'; }catch(e){}
   document.getElementById('home-user-initial').textContent = session.name.charAt(0).toUpperCase();
   document.getElementById('home-header-sub').textContent = (session.county && !multiRegion) ? session.county+' County' : 'Field data collection';
 
