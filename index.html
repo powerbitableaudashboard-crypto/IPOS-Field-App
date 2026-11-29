@@ -96,19 +96,24 @@ body.has-motivation-banners .screen{padding-bottom:calc(3rem + 32px)}
 .form-card-desc{font-size:11px;color:var(--text-m);line-height:1.5;font-weight:700}
 /* Bright cards (dashboard menu AND the home-screen form cards) — same look as the Device Payment summary cards:
    bright fill, near-black bold text, thick darker stripe on the left edge. */
-#dash-menu .form-card, #home-forms-grid .form-card{text-align:left;border:none;border-left:7px solid var(--ac,#6b7280);background:var(--bg,#e5e7eb);color:#0b1220;box-shadow:0 2px 8px rgba(0,0,0,.15);padding:14px 16px}
-#dash-menu .form-card.blue, #home-forms-grid .form-card.blue{--bg:#5cc2ff;--ac:#0b6fd1}
-#dash-menu .form-card.green, #home-forms-grid .form-card.green{--bg:#7be08a;--ac:#12984a}
-#dash-menu .form-card.purple, #home-forms-grid .form-card.purple{--bg:#d6a4ff;--ac:#8f3fd1}
-#dash-menu .form-card.orange, #home-forms-grid .form-card.orange{--bg:#ffb454;--ac:#e07b00}
-#dash-menu .form-card.yellow, #home-forms-grid .form-card.yellow{--bg:#ffe066;--ac:#d4a800}
-#dash-menu .form-card.cyan, #home-forms-grid .form-card.cyan{--bg:#67e8f9;--ac:#0e93a8}
-#dash-menu .form-card.grey, #home-forms-grid .form-card.grey{--bg:#d5dbe4;--ac:#6b7280}
-#dash-menu .form-card.red, #home-forms-grid .form-card.red{--bg:#ff8a8a;--ac:#d62828}
-#dash-menu .form-card.pink, #home-forms-grid .form-card.pink{--bg:#f9a8d4;--ac:#be185d}
-#dash-menu .form-card .form-card-icon, #home-forms-grid .form-card .form-card-icon{font-size:26px;margin-bottom:6px}
-#dash-menu .form-card .form-card-title, #home-forms-grid .form-card .form-card-title{font-size:13.5px;font-weight:800;color:#0b1220}
-#dash-menu .form-card .form-card-desc, #home-forms-grid .form-card .form-card-desc{font-size:11.5px;font-weight:700;color:#1f2937}
+#dash-menu .form-card, #dash-devpay-cards .form-card, #home-forms-grid .form-card{text-align:left;border:none;border-left:7px solid var(--ac,#6b7280);background:var(--bg,#e5e7eb);color:#0b1220;box-shadow:0 2px 8px rgba(0,0,0,.15);padding:14px 16px}
+#dash-menu .form-card.blue, #dash-devpay-cards .form-card.blue, #home-forms-grid .form-card.blue{--bg:#5cc2ff;--ac:#0b6fd1}
+#dash-menu .form-card.green, #dash-devpay-cards .form-card.green, #home-forms-grid .form-card.green{--bg:#7be08a;--ac:#12984a}
+#dash-menu .form-card.purple, #dash-devpay-cards .form-card.purple, #home-forms-grid .form-card.purple{--bg:#d6a4ff;--ac:#8f3fd1}
+#dash-menu .form-card.orange, #dash-devpay-cards .form-card.orange, #home-forms-grid .form-card.orange{--bg:#ffb454;--ac:#e07b00}
+#dash-menu .form-card.yellow, #dash-devpay-cards .form-card.yellow, #home-forms-grid .form-card.yellow{--bg:#ffe066;--ac:#d4a800}
+#dash-menu .form-card.cyan, #dash-devpay-cards .form-card.cyan, #home-forms-grid .form-card.cyan{--bg:#67e8f9;--ac:#0e93a8}
+#dash-menu .form-card.grey, #dash-devpay-cards .form-card.grey, #home-forms-grid .form-card.grey{--bg:#d5dbe4;--ac:#6b7280}
+#dash-menu .form-card.red, #dash-devpay-cards .form-card.red, #home-forms-grid .form-card.red{--bg:#ff8a8a;--ac:#d62828}
+#dash-menu .form-card.pink, #dash-devpay-cards .form-card.pink, #home-forms-grid .form-card.pink{--bg:#f9a8d4;--ac:#be185d}
+#dash-menu .form-card .form-card-icon, #dash-devpay-cards .form-card .form-card-icon, #home-forms-grid .form-card .form-card-icon{font-size:26px;margin-bottom:6px}
+#dash-menu .form-card .form-card-title, #dash-devpay-cards .form-card .form-card-title, #home-forms-grid .form-card .form-card-title{font-size:13.5px;font-weight:800;color:#0b1220}
+#dash-menu .form-card .form-card-desc, #dash-devpay-cards .form-card .form-card-desc, #home-forms-grid .form-card .form-card-desc{font-size:11.5px;font-weight:700;color:#1f2937}
+#dash-devpay-cards{grid-template-columns:1fr 1fr 1fr !important;gap:8px !important}
+#dash-devpay-cards .form-card{padding:8px 10px !important;border-radius:10px !important;box-shadow:0 1px 4px rgba(0,0,0,.12) !important}
+#dash-devpay-cards .form-card-icon{font-size:16px !important;margin-bottom:2px !important}
+#dash-devpay-cards .form-card-title{font-size:11.5px !important;line-height:1.25 !important;color:#14532d !important}
+#dash-devpay-cards .form-card-desc{font-size:9.5px !important;line-height:1.3 !important;color:#166534 !important}
 .logout-btn{width:100%;padding:11px;background:var(--surface-2);color:var(--text-s);border:1px solid var(--border);border-radius:var(--radius);font-size:14px;font-weight:500;cursor:pointer;font-family:inherit;margin-top:.5rem}
 
 /* FORM BODY */
@@ -456,21 +461,6 @@ input[type=file]{display:none}
           <div class="form-card-title">Device Payment Reports</div>
           <div class="form-card-desc">Payments, Balances &amp; Requests</div>
         </div>
-        <div class="form-card pink" onclick="openDeviceRequests()">
-          <div class="form-card-icon">📦</div>
-          <div class="form-card-title">Device Requests <span id="dash-req-count" style="display:none;background:#dc2626;color:#fff;font-size:11px;font-weight:700;border-radius:10px;padding:1px 7px;margin-left:4px;vertical-align:middle">0</span></div>
-          <div class="form-card-desc">View requests &amp; reply with dispatch schedule</div>
-        </div>
-        <div class="form-card red" onclick="openRepossessions()">
-          <div class="form-card-icon">↩️</div>
-          <div class="form-card-title">Repossessed Devices</div>
-          <div class="form-card-desc">Condition, photos &amp; resale status</div>
-        </div>
-        <div class="form-card blue" onclick="openHeldDevices()">
-          <div class="form-card-icon">📦</div>
-          <div class="form-card-title">Devices With Trainers</div>
-          <div class="form-card-desc">Not delivered, repossessed &amp; handover</div>
-        </div>
         <div class="form-card red" onclick="openChurn()">
           <div class="form-card-icon">📉</div>
           <div class="form-card-title">Churned Clients</div>
@@ -507,6 +497,24 @@ input[type=file]{display:none}
     <!-- STEP 2: Detail view (filters + list) -->
     <div id="dash-detail" style="display:none">
       <button class="back-btn" style="margin:0 0 1rem 0;background:var(--surface-2);color:var(--text-s)" onclick="backToDashMenu()">← Back to menu</button>
+      <div id="dash-devpay-cards" style="display:none;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:1rem">
+        <div class="form-card pink" onclick="openDeviceRequests()">
+          <div class="form-card-icon">📦</div>
+          <div class="form-card-title">Device Requests <span id="dash-req-count" style="display:none;background:#dc2626;color:#fff;font-size:11px;font-weight:700;border-radius:10px;padding:1px 7px;margin-left:4px;vertical-align:middle">0</span></div>
+          <div class="form-card-desc">View requests &amp; reply with dispatch schedule</div>
+        </div>
+        <div class="form-card red" onclick="openRepossessions()">
+          <div class="form-card-icon">↩️</div>
+          <div class="form-card-title">Repossessed Devices</div>
+          <div class="form-card-desc">Condition, photos &amp; resale status</div>
+        </div>
+        <div class="form-card blue" onclick="openHeldDevices()">
+          <div class="form-card-icon">📦</div>
+          <div class="form-card-title">Devices With Trainers</div>
+          <div class="form-card-desc">Not delivered, repossessed &amp; handover</div>
+        </div>
+      </div>
+
 
       <div id="dash-filters" style="display:flex;flex-direction:column;gap:10px;margin-bottom:10px">
         <div class="field" id="dash-shop-filter-wrap" style="display:none;margin-bottom:0"><label>Search Shop ID / Shop Name</label>
@@ -689,20 +697,6 @@ input[type=file]{display:none}
     <button class="back-btn" onclick="showScreen('screen-home')">← Home</button>
   </div>
   <div class="form-body">
-    <div id="devpay-cards" style="display:none;grid-template-columns:1fr;gap:8px;margin-bottom:14px">
-      <div class="form-card pink" onclick="openDeviceRequests()" style="text-align:left;padding:12px 14px;border:none;border-left:7px solid #be185d;background:#f9a8d4;color:#0b1220">
-        <div class="form-card-title" style="margin:0">📦 Device Requests</div>
-        <div class="form-card-desc" style="color:#1f2937">View requests &amp; replies</div>
-      </div>
-      <div class="form-card blue" onclick="openHeldDevices()" style="text-align:left;padding:12px 14px;border:none;border-left:7px solid #1d4ed8;background:#93c5fd;color:#0b1220">
-        <div class="form-card-title" style="margin:0">📦 Devices With Trainers</div>
-        <div class="form-card-desc" style="color:#1f2937">Not delivered, repossessed &amp; handover</div>
-      </div>
-      <div class="form-card red" onclick="openRepossessions()" style="text-align:left;padding:12px 14px;border:none;border-left:7px solid #b91c1c;background:#fca5a5;color:#0b1220">
-        <div class="form-card-title" style="margin:0">↩️ Repossessed Devices</div>
-        <div class="form-card-desc" style="color:#1f2937">Condition, photos &amp; resale status</div>
-      </div>
-    </div>
     <div class="section">
       <div class="section-title">📍 Auto-Captured</div>
       <div class="field"><label>Date &amp; Time</label>
@@ -2240,7 +2234,6 @@ function goHome() {
   document.getElementById('home-manager-chip').textContent = '👔 ' + (session.managerName||'Manager');
   document.getElementById('home-role-chip').textContent = '🎯 ' + (session.role||'Trainer');
   try{ var hht = document.getElementById('home-held-title'); if(hht) hht.textContent = (session.role==='Trainer') ? 'Devices With Me' : 'Devices With Trainers'; }catch(e){}
-  try{ var dpc = document.getElementById('devpay-cards'); if(dpc) dpc.style.display = (['Admin','Manager','Customer Care','HR'].indexOf(session.role) !== -1) ? 'grid' : 'none'; }catch(e){}
   document.getElementById('home-user-initial').textContent = session.name.charAt(0).toUpperCase();
   document.getElementById('home-header-sub').textContent = (session.county && !multiRegion) ? session.county+' County' : 'Field data collection';
 
@@ -6534,6 +6527,7 @@ function setFormType(type){
   document.getElementById('dash-detail').style.display='block';
   document.getElementById('install-status-tabs').style.display = (type==='install') ? 'flex' : 'none';
   document.getElementById('dash-devicepay-summary').style.display = (type==='devicepay') ? 'block' : 'none';
+  var _dpc = document.getElementById('dash-devpay-cards'); if(_dpc) _dpc.style.display = (type==='devicepay') ? 'grid' : 'none';
   document.getElementById('dash-shop-filter-wrap').style.display = (type==='devicepay') ? 'block' : 'none';
   document.getElementById('dash-paytype-wrap').style.display = (type==='devicepay') ? 'block' : 'none';
   document.getElementById('dash-country-wrap').style.display = (type==='devicepay' && (session.role==='Admin' || isViewerRole())) ? 'block' : 'none';
