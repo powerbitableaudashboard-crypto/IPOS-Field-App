@@ -4123,6 +4123,13 @@ var allChurn = [], churnReasonList = [], churnTab = 'PENDING', churnSortId = '',
 var CHURN_ST = { PENDING:'Not sorted', FOLLOW_UP:'Pending follow-up', REACTIVATED:'Reactivated', LOST:'Lost' };
 function churnIsMgr(){ return session && (session.role === 'Manager' || session.role === 'Admin'); }
 function churnCanSort(){ return session && (session.role === 'Trainer' || session.role === 'Manager' || session.role === 'Admin'); }
+function churnFuDays(r){   // days until the planned follow-up (negative = overdue), null if none
+  if(r['Status'] !== 'FOLLOW_UP') return null;
+  var m = String(r['Next Follow-up'] || '').match(/^(\d{4})-(\d{2})-(\d{2})$/); if(!m) return null;
+  var n = new Date(), t0 = new Date(n.getFullYear(), n.getMonth(), n.getDate());
+  return Math.round((new Date(+m[1], +m[2] - 1, +m[3]) - t0) / 86400000);
+}
+function churnFuText(d){ return d < 0 ? (-d) + ' day' + (d === -1 ? '' : 's') + ' overdue' : d === 0 ? 'Due today' : 'Due in ' + d + ' day' + (d === 1 ? '' : 's'); }
 function churnIsOpen(r){ return r['Status'] === 'PENDING' || r['Status'] === 'FOLLOW_UP'; }
 function churnCounty(c){ return String(c || '').replace(/\s*\(UG\)\s*/i, '').trim() || 'Unknown'; }
 function churnBack(){ if(session && session.role === 'Trainer') showScreen('screen-home'); else openDashboard(); }
@@ -4168,7 +4175,8 @@ function renderChurn(){
   document.getElementById('cn-bar-fill').style.width = pct + '%';
   document.getElementById('cn-bar-txt').textContent = rows.length ? (sorted + ' of ' + rows.length + ' sorted · ' + open.length + ' pending · deadline the 25th') : 'No churn list for this month yet.' + (churnIsMgr() ? ' Upload it with the button above.' : ' Your Area Manager uploads it by the 5th.');
   // tabs
-  var tabs = [['PENDING', 'Pending ' + open.length], ['SORTED', 'Sorted ' + sorted], ['ALL', 'All ' + rows.length]];
+  var fuDue = allChurn.filter(function(r){ var d = churnFuDays(r); return d !== null && d <= 0; }).length;
+  var tabs = [['PENDING', 'Pending ' + open.length], ['FOLLOWUP', 'Follow-ups due ' + fuDue], ['SORTED', 'Sorted ' + sorted], ['ALL', 'All ' + rows.length]];
   if(session.role !== 'Trainer') tabs.push(['REASONS', 'Reasons']);
   document.getElementById('cn-tabs').innerHTML = tabs.map(function(t){
     var on = churnTab === t[0];
@@ -4180,19 +4188,24 @@ function renderChurn(){
   if(isReasons){ renderChurnReasons(rows); return; }
 
   var q = (v('cn-search') || '').toLowerCase();
-  var f = rows.filter(function(r){
+  var base = churnTab === 'FOLLOWUP' ? allChurn : rows;
+  var f = base.filter(function(r){
+    if(churnTab === 'FOLLOWUP' && churnFuDays(r) === null) return false;
     if(churnTab === 'PENDING' && !churnIsOpen(r)) return false;
     if(churnTab === 'SORTED' && churnIsOpen(r)) return false;
     if(!q) return true;
     return [r['Shop Name'], r['Trainer Name'], r['County'], r['Reason']].join(' ').toLowerCase().indexOf(q) !== -1;
   });
-  document.getElementById('cn-info').textContent = f.length + ' client(s) shown.';
+  if(churnTab === 'FOLLOWUP') f.sort(function(a, b){ return churnFuDays(a) - churnFuDays(b); });
+  document.getElementById('cn-info').textContent = f.length + ' client(s) shown.' + (churnTab === 'FOLLOWUP' ? ' Planned follow-ups, most overdue first (all months).' : '');
   var el = document.getElementById('cn-list');
   if(!f.length){ el.innerHTML = '<div style="color:var(--text-m);font-size:12px;padding:10px 0">' + (churnTab === 'PENDING' && rows.length ? 'Everything is sorted. Well done.' : 'No clients match.') + '</div>'; return; }
   el.innerHTML = f.map(function(r){
-    var st = r['Status'], isOpen = churnIsOpen(r), over = isOpen && month === churnCurMonth && dom >= 25;
+    var st = r['Status'], isOpen = churnIsOpen(r), over = isOpen && r['Month'] === churnCurMonth && dom >= 25, fd = churnFuDays(r);
+    if(fd !== null && fd > 0) over = false;
+    if(fd !== null && fd <= 0) over = true;
     var border = !isOpen ? (st === 'REACTIVATED' ? '#16a34a' : '#9ca3af') : (over ? '#dc2626' : '#f59e0b');
-    var pill = st === 'REACTIVATED' ? '<span class="badge badge-green">Reactivated</span>' : st === 'LOST' ? '<span class="badge" style="background:#e5e7eb;color:#374151">Lost</span>' : st === 'FOLLOW_UP' ? '<span class="badge badge-yellow">Pending follow-up</span>' : (over ? '<span class="badge badge-red">Overdue</span>' : '<span class="badge badge-yellow">Not sorted</span>');
+    var pill = st === 'REACTIVATED' ? '<span class="badge badge-green">Reactivated</span>' : st === 'LOST' ? '<span class="badge" style="background:#e5e7eb;color:#374151">Lost</span>' : st === 'FOLLOW_UP' ? (fd !== null ? '<span class="badge ' + (fd < 0 ? 'badge-red' : fd === 0 ? 'badge-yellow' : 'badge-green') + '">' + churnFuText(fd) + '</span>' : '<span class="badge badge-yellow">Pending follow-up</span>') : (over ? '<span class="badge badge-red">Overdue</span>' : '<span class="badge badge-yellow">Not sorted</span>');
     var id = escapeHtml(r['Churn ID'] || '');
     return '<div class="dash-item" style="border-left:4px solid ' + border + '">' +
       '<div class="dash-item-top"><div><div class="dash-item-shop">🏪 ' + escapeHtml(r['Shop Name'] || '—') + '</div>' +
@@ -4200,7 +4213,7 @@ function renderChurn(){
       '<div class="dash-item-body">' +
         (r['Reason'] ? 'Reason: <b>' + escapeHtml(r['Reason'] + (r['Reason'] === 'Other' && r['Reason Detail'] ? ': ' + r['Reason Detail'] : '')) + '</b>' : '<span style="color:#b91c1c">No reason recorded yet</span>') +
         (r['Note'] ? '<br>📝 ' + escapeHtml(r['Note']) : '') +
-        (st === 'FOLLOW_UP' && r['Next Follow-up'] ? '<br>📅 Next follow-up: ' + escapeHtml(String(r['Next Follow-up']).split(',')[0]) : '') +
+        (st === 'FOLLOW_UP' && r['Next Follow-up'] ? '<br>📅 Planned follow-up: ' + escapeHtml(String(r['Next Follow-up']).split('-').reverse().join('/')) : '') +
         (r['Sorted At'] ? '<br>Sorted: ' + escapeHtml(String(r['Sorted At']).split(',')[0]) : '') +
       '</div>' +
       ((allChurnComments[r['Churn ID']] || []).slice(-3).map(function(c){ return '<div style="background:#eff6ff;border-left:3px solid #2563eb;border-radius:6px;padding:6px 9px;margin-top:6px;font-size:12px">💬 <b>' + escapeHtml(c.by) + '</b> <span style="color:var(--text-m)">' + escapeHtml(String(c.at).split(',')[0]) + '</span><br>' + escapeHtml(c.text) + '</div>'; }).join('')) +
