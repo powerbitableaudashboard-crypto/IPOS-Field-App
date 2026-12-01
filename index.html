@@ -822,8 +822,8 @@ input[type=file]{display:none}
       <div class="field"><label for="d-req-email">Send request to<span class="req">*</span></label>
         <select id="d-req-email" onchange="renderCcOptions()"><option value="">Select recipient…</option></select>
       </div>
-      <div class="field"><label>CC <span style="font-size:11px;color:#9ca3af;font-weight:400">(optional, tap to select — multiple allowed)</span></label>
-        <div id="d-req-cc-list" style="background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:10px;max-height:220px;overflow-y:auto;font-size:13px;color:var(--text-m)">No recipients configured yet.</div>
+      <div class="field"><label style="font-weight:900;color:#000;font-size:14px">CC <span style="font-size:12.5px;color:#dc2626;font-weight:900">— Please select your Line Manager, HR and all the Customer Care persons</span> <span style="font-size:11px;color:#374151;font-weight:700">(Tap to Select)</span></label>
+        <div id="d-req-cc-list" style="background:var(--surface);border:2px solid #111827;border-radius:10px;padding:10px;max-height:220px;overflow-y:auto;font-size:14px;font-weight:800;color:#000">No recipients configured yet.</div>
       </div>
       <div class="two-col">
         <div class="field"><label for="d-req-amount">Device Amount (<span class="cur-label">KES</span>)<span class="req">*</span></label>
@@ -4909,7 +4909,7 @@ function loadRecipientsForTrainer(){
       var sel = document.getElementById('d-req-email');
       var current = sel.value;
       if(!toOptions.length){
-        sel.innerHTML = '<option value="">No recipients configured — ask your manager</option>';
+        sel.innerHTML = '<option value="">No recipients configured — Ask your Manager</option>';
       } else {
         sel.innerHTML = '<option value="">Select recipient…</option>' + toOptions.map(function(r){
           return '<option value="'+r.email+'"'+(r.email===current?' selected':'')+'>'+r.name+' ('+r.email+')</option>';
@@ -4918,7 +4918,7 @@ function loadRecipientsForTrainer(){
       renderCcOptions();
     })
     .catch(function(){
-      document.getElementById('d-req-email').innerHTML = '<option value="">Failed to load — try again</option>';
+      document.getElementById('d-req-email').innerHTML = '<option value="">Failed to load — Try again</option>';
     });
 }
 
@@ -4935,9 +4935,9 @@ function renderCcOptions(){
   listEl.querySelectorAll('input[type=checkbox]').forEach(function(cb){ checked[cb.value] = cb.checked; });
   listEl.innerHTML = options.map(function(r){
     var isChecked = checked[r.email] ? ' checked' : '';
-    return '<label style="display:flex;align-items:center;gap:8px;padding:6px 0;cursor:pointer">'+
-      '<input type="checkbox" value="'+r.email+'"'+isChecked+' style="width:16px;height:16px;accent-color:var(--accent)">'+
-      r.name+' <span style="color:#9ca3af;font-size:11px">('+r.email+')</span>'+
+    return '<label style="display:flex;align-items:center;gap:8px;padding:7px 0;cursor:pointer;color:#000;font-weight:800;font-size:14px">'+
+      '<input type="checkbox" value="'+r.email+'"'+isChecked+' style="width:20px;height:20px;accent-color:var(--accent)">'+
+      r.name+' <span style="color:#374151;font-size:11.5px;font-weight:700">('+r.email+')</span>'+
       '</label>';
   }).join('');
 }
